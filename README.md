@@ -1,5 +1,7 @@
 # MindFlow AI – Visual AI Processing Workflow
 
+**Live Website:** [https://mindflow-ai-three.vercel.app](https://mindflow-ai-three.vercel.app)
+
 MindFlow AI is a focused, auth-free educational web application built with **Django**, **Django REST Framework**, **Tailwind CSS**, **GSAP**, **Three.js**, and **Lottie**. It reveals the animated workflow behind every AI question—from prompt typing and subword tokenization to self-attention, next-token prediction loops, and final response decoding.
 
 ---
