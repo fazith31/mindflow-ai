@@ -1,0 +1,45 @@
+{% with app_name=request.resolver_match.app_name %}
+<header class="sticky top-0 z-40 border-b border-slate-800/70 bg-[#040711]/85 backdrop-blur-xl">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Brand -->
+      <a href="{% url 'core:landing' %}" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 p-[1px] shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-400/40 transition">
+          <div class="w-full h-full rounded-[11px] bg-[#060b19] flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a4 4 0 0 1 4 4v1a3 3 0 0 1 3 3 3 3 0 0 1-1 2.24A4 4 0 0 1 16 19h-1v3"/>
+              <path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-3 3 3 3 0 0 0 1 2.24A4 4 0 0 0 8 19h1v3"/>
+              <circle cx="12" cy="11" r="2"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-display font-bold text-lg tracking-tight text-white">MindFlow <span class="text-gradient-cyan">AI</span></span>
+      </a>
+
+      <!-- Clean Navigation -->
+      <nav class="hidden sm:flex items-center gap-2" aria-label="Main navigation">
+        <a href="{% url 'core:landing' %}" class="nav-link {% if app_name == 'core' %}active{% endif %}">Overview</a>
+        <a href="{% url 'ai_lab:index' %}" class="nav-link {% if app_name == 'ai_lab' %}active{% endif %}">AI Workflow Lab</a>
+      </nav>
+
+      <!-- CTA -->
+      <div class="hidden sm:flex items-center gap-3">
+        <a href="{% url 'ai_lab:index' %}" class="btn-primary-glow !py-2 !px-4 !text-sm !rounded-xl">Launch AI Workflow</a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" type="button" class="sm:hidden p-2 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white" aria-expanded="false" aria-label="Toggle navigation menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu-drawer" class="hidden sm:hidden border-t border-slate-800/80 bg-[#050916]/95 backdrop-blur-xl px-4 py-4 space-y-2">
+    <a href="{% url 'core:landing' %}" class="block nav-link {% if app_name == 'core' %}active{% endif %}">Overview</a>
+    <a href="{% url 'ai_lab:index' %}" class="block nav-link {% if app_name == 'ai_lab' %}active{% endif %}">AI Workflow Lab</a>
+  </div>
+</header>
+{% endwith %}

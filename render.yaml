@@ -1,0 +1,26 @@
+databases:
+  - name: mindflow-db
+    plan: free
+    databaseName: mindflow
+    user: mindflow
+
+services:
+  - type: web
+    name: mindflow-ai
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn mindflow.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mindflow-db
+          property: connectionString
+      - key: LLM_PROVIDER
+        value: auto

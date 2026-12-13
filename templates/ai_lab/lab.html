@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Processing Workflow – MindFlow AI{% endblock %}
+
+{% block content %}
+<section class="py-8 lg:py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 mb-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          Visual Step-by-Step AI Simulator
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">AI Processing Workflow</h1>
+        <p class="text-slate-400 mt-1.5 max-w-2xl text-sm sm:text-base">
+          Type any question and watch each visual diagram animate step-by-step—showing exactly how AI reads your words, connects meaning, predicts one token at a time, and builds its answer.
+        </p>
+      </div>
+      {% if api_status.is_live_available %}
+      <span class="px-3 py-1.5 rounded-xl text-xs border self-start lg:self-auto border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+        Engine: {{ api_status.active_model }}
+      </span>
+      {% endif %}
+    </div>
+
+    <!-- Prompt Input & Live Typing Token Preview -->
+    <div class="glow-border-card">
+      <form id="lab-form" class="glow-inner p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-7">
+            <label for="lab-prompt-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Type Your Prompt</label>
+            <textarea id="lab-prompt-input" rows="2" maxlength="2500" class="mindflow-input resize-none" placeholder="e.g. Explain Python in simple words">{{ initial_prompt }}</textarea>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="lab-model-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tokenizer View</label>
+            <select id="lab-model-select" class="mindflow-input">
+              <option value="gpt-4o" selected>GPT-4o (o200k)</option>
+              <option value="gpt-4">GPT-4 (cl100k)</option>
+              <option value="gemini-2.5">Gemini 2.5</option>
+              <option value="claude-3.5">Claude 3.5</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <button id="lab-submit-btn" type="submit" class="btn-primary-glow w-full py-3.5">
+              <span>Start AI Journey</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Typing Reaction Strip -->
+        <div class="p-3 rounded-xl bg-[#040814]/90 border border-slate-800/90 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <span class="text-cyan-300 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              LIVE TYPING TOKENIZER PREVIEW
+            </span>
+            <span id="live-typing-stats" class="text-slate-400">0 tokens • 0 chars</span>
+          </div>
+          <div id="live-typing-chips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center"></div>
+        </div>
+
+        <!-- Example Prompts -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500">Examples:</span>
+          <button type="button" class="lab-preset-btn px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 transition cursor-pointer" data-prompt="Explain Python in simple words">Explain Python in simple words</button>
+          <button type="button" class="lab-preset-btn px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 transition cursor-pointer" data-prompt="Explain how Django works.">Explain how Django works.</button>
+          <button type="button" class="lab-preset-btn px-3 py-1 rounded-lg bg-slate-800/80 border border-slate-700 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 transition cursor-pointer" data-prompt="What are neural networks and how do they learn?">How do neural networks learn?</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Main Workflow Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-9 space-y-5">
+        <!-- Empty State -->
+        <div id="lab-empty-state" class="glass-card p-10 text-center space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h2 class="font-display text-xl font-semibold text-white">Ready to Animate the AI Workflow</h2>
+          <p class="text-sm text-slate-400 max-w-md mx-auto">Click <strong>Start AI Journey</strong> above to launch the detailed visual story for your prompt.</p>
+        </div>
+
+        <!-- Skeleton Loading State -->
+        <div id="lab-loading-state" class="hidden glass-card p-8 space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="skeleton-line h-5 w-48"></div>
+            <div class="skeleton-line h-5 w-24"></div>
+          </div>
+          <div class="skeleton-line h-3 w-full"></div>
+          <div class="grid grid-cols-5 gap-3 pt-2">
+            <div class="skeleton-line h-14"></div>
+            <div class="skeleton-line h-14"></div>
+            <div class="skeleton-line h-14"></div>
+            <div class="skeleton-line h-14"></div>
+            <div class="skeleton-line h-14"></div>
+          </div>
+          <div class="skeleton-line h-80 w-full"></div>
+        </div>
+
+        <!-- Error State -->
+        <div id="lab-error-banner" class="hidden glass-card p-5 border border-rose-500/40 bg-rose-950/20 text-rose-200 text-sm">
+          <strong class="font-semibold">Error:</strong> <span id="lab-error-text"></span>
+        </div>
+
+        <!-- Active 5-Stage Animated Workflow -->
+        <div id="lab-stage-workspace" class="hidden space-y-5">
+          <!-- Animated Visual Pipeline Flow Map -->
+          <div class="glass-card p-4 sm:p-5 overflow-x-auto">
+            <div class="min-w-[680px] flex items-center justify-between gap-1">
+              <button type="button" class="lab-stage-pill stage-pill flex-1 p-3 rounded-xl border border-slate-800 bg-slate-900/70 text-left cursor-pointer" data-stage="1">
+                <div class="text-[10px] font-mono text-cyan-400">01 • WRAP PROMPT</div>
+                <div class="text-xs font-semibold text-white mt-0.5">Gateway</div>
+              </button>
+              <svg class="w-10 h-5 shrink-0" viewBox="0 0 40 20">
+                <line x1="0" y1="10" x2="40" y2="10" stroke="#38bdf8" stroke-width="2" class="lab-conduit" data-conduit="1"/>
+                <circle r="3" fill="#22d3ee" class="lab-orb" data-orb="1"><animateMotion dur="1.1s" repeatCount="indefinite" path="M 0 10 L 40 10"/></circle>
+              </svg>
+
+              <button type="button" class="lab-stage-pill stage-pill flex-1 p-3 rounded-xl border border-slate-800 bg-slate-900/70 text-left cursor-pointer" data-stage="2">
+                <div class="text-[10px] font-mono text-blue-400">02 • SLICE &amp; ID</div>
+                <div class="text-xs font-semibold text-white mt-0.5">Tokenization</div>
+              </button>
+              <svg class="w-10 h-5 shrink-0" viewBox="0 0 40 20">
+                <line x1="0" y1="10" x2="40" y2="10" stroke="#818cf8" stroke-width="2" class="lab-conduit" data-conduit="2"/>
+                <circle r="3" fill="#818cf8" class="lab-orb" data-orb="2"><animateMotion dur="1.1s" repeatCount="indefinite" path="M 0 10 L 40 10"/></circle>
+              </svg>
+
+              <button type="button" class="lab-stage-pill stage-pill flex-1 p-3 rounded-xl border border-slate-800 bg-slate-900/70 text-left cursor-pointer" data-stage="3">
+                <div class="text-[10px] font-mono text-purple-400">03 • CONNECT IDEAS</div>
+                <div class="text-xs font-semibold text-white mt-0.5">AI Brain</div>
+              </button>
+              <svg class="w-10 h-5 shrink-0" viewBox="0 0 40 20">
+                <line x1="0" y1="10" x2="40" y2="10" stroke="#c084fc" stroke-width="2" class="lab-conduit" data-conduit="3"/>
+                <circle r="3" fill="#c084fc" class="lab-orb" data-orb="3"><animateMotion dur="1.1s" repeatCount="indefinite" path="M 0 10 L 40 10"/></circle>
+              </svg>
+
+              <button type="button" class="lab-stage-pill stage-pill flex-1 p-3 rounded-xl border border-slate-800 bg-slate-900/70 text-left cursor-pointer" data-stage="4">
+                <div class="text-[10px] font-mono text-fuchsia-400">04 • GUESS NEXT</div>
+                <div class="text-xs font-semibold text-white mt-0.5">Prediction Loop</div>
+              </button>
+              <svg class="w-10 h-5 shrink-0" viewBox="0 0 40 20">
+                <line x1="0" y1="10" x2="40" y2="10" stroke="#34d399" stroke-width="2" class="lab-conduit" data-conduit="4"/>
+                <circle r="3" fill="#34d399" class="lab-orb" data-orb="4"><animateMotion dur="1.1s" repeatCount="indefinite" path="M 0 10 L 40 10"/></circle>
+              </svg>
+
+              <button type="button" class="lab-stage-pill stage-pill flex-1 p-3 rounded-xl border border-slate-800 bg-slate-900/70 text-left cursor-pointer" data-stage="5">
+                <div class="text-[10px] font-mono text-emerald-400">05 • ASSEMBLE TEXT</div>
+                <div class="text-xs font-semibold text-white mt-0.5">Final Answer</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Stage Graphic Card -->
+          <div class="glass-card p-5 sm:p-8 space-y-6">
+            <!-- Progress & Self-Paced Controls -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span id="lab-stage-counter" class="text-xs font-mono uppercase tracking-wider text-cyan-300">Stage 1 of 5</span>
+                  <span class="hidden sm:inline-block text-[11px] font-mono text-slate-500">Self-paced • Use &larr; &rarr; keys or click any stage</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- View Mode Switcher -->
+                  <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-700/80 p-0.5 text-xs">
+                    <button id="lab-mode-step-btn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 cursor-pointer transition">Step-by-Step</button>
+                    <button id="lab-mode-scroll-btn" type="button" class="px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white cursor-pointer transition">All 5 Stages (Scroll)</button>
+                  </div>
+                  <button id="lab-replay-btn" type="button" class="btn-secondary-glass !py-1.5 !px-3 !text-xs">Replay Animation</button>
+                </div>
+              </div>
+              <div id="lab-progress-track" class="h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                <div id="lab-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-500" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <!-- Stage Header (Step-by-Step mode) -->
+            <div id="lab-step-header" class="space-y-1.5">
+              <h2 id="lab-stage-title" class="font-display text-2xl font-bold text-white">Input Prompt</h2>
+              <p id="lab-stage-short" class="text-slate-300 text-sm sm:text-base"></p>
+            </div>
+
+            <!-- STAGE 1 PANEL: Illustrated Story Canvas (User -> System Wrapper -> Scanner -> Tokenizer) -->
+            <div class="lab-stage-panel space-y-4" data-stage="1">
+              <div class="lab-inline-stage-header hidden pt-2 border-t border-slate-800/70">
+                <span class="text-[11px] font-mono text-cyan-400">STAGE 01</span>
+                <h3 class="font-display text-xl font-bold text-white">Input Prompt</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Your raw text enters the AI gateway and is wrapped with system instructions.</p>
+              </div>
+              <div class="rounded-2xl bg-[#040814] border border-cyan-500/35 p-3 sm:p-4 overflow-hidden">
+                <div class="flex items-center justify-between text-[11px] font-mono text-cyan-300 mb-2 px-1">
+                  <span>VISUAL STORY: HOW YOUR PROMPT ENTERS THE AI</span>
+                  <span id="stage-1-char-count" class="text-slate-400">0 chars</span>
+                </div>
+                <canvas id="stage-1-story-canvas" height="320" class="w-full block rounded-xl bg-[#030611]"></canvas>
+              </div>
+            </div>
+
+            <!-- STAGE 2 PANEL: Visual Token Slicer + ID Lookup + Meaning Map -->
+            <div class="lab-stage-panel hidden space-y-4" data-stage="2">
+              <div class="lab-inline-stage-header hidden pt-4 border-t border-slate-800/70">
+                <span class="text-[11px] font-mono text-blue-400">STAGE 02</span>
+                <h3 class="font-display text-xl font-bold text-white">Tokenization &amp; Vectors</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Text is sliced into subword tokens, mapped to IDs, and placed on a meaning map.</p>
+              </div>
+              <div class="rounded-2xl bg-[#040814] border border-blue-500/35 p-3 sm:p-4 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono mb-2 px-1">
+                  <span class="text-blue-300">VISUAL STORY: WORDS &rarr; SUBWORD SLICES &rarr; ID NUMBERS &rarr; MEANING MAP</span>
+                  <div class="flex items-center gap-2">
+                    <span id="stage-2-tokenizer-mode" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300"></span>
+                    <span id="stage-2-token-count" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 font-semibold"></span>
+                  </div>
+                </div>
+                <canvas id="stage-2-story-canvas" height="350" class="w-full block rounded-xl bg-[#030611]"></canvas>
+              </div>
+
+              <!-- Full Token Chip Breakdown -->
+              <div class="p-4 rounded-2xl bg-[#050916] border border-slate-800 space-y-2.5">
+                <div class="text-[11px] font-mono text-cyan-300">ALL GENERATED TOKENS &amp; VOCABULARY IDS</div>
+                <div id="stage-2-tokens" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <!-- STAGE 3 PANEL: Visual Self-Attention Spotlight + Labeled Brain Layers -->
+            <div class="lab-stage-panel hidden space-y-4" data-stage="3">
+              <div class="lab-inline-stage-header hidden pt-4 border-t border-slate-800/70">
+                <span class="text-[11px] font-mono text-purple-400">STAGE 03</span>
+                <h3 class="font-display text-xl font-bold text-white">AI Model Processing</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Self-attention connects related words together and passes signals through neural layers.</p>
+              </div>
+              <div class="rounded-2xl bg-[#040814] border border-purple-500/35 p-3 sm:p-4 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono mb-2 px-1">
+                  <span class="text-purple-300">VISUAL STORY: CONNECTING RELATED WORDS (SELF-ATTENTION) &amp; THINKING LAYERS</span>
+                  <span class="text-slate-400">Watch each word light up &amp; connect</span>
+                </div>
+                <canvas id="stage-3-story-canvas" height="410" class="w-full block rounded-xl bg-[#030611]"></canvas>
+              </div>
+            </div>
+
+            <!-- STAGE 4 PANEL: Autoregressive Next-Token Prediction Loop Machine -->
+            <div class="lab-stage-panel hidden space-y-4" data-stage="4">
+              <div class="lab-inline-stage-header hidden pt-4 border-t border-slate-800/70">
+                <span class="text-[11px] font-mono text-fuchsia-400">STAGE 04</span>
+                <h3 class="font-display text-xl font-bold text-white">Response Generation Loop</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">The model predicts one token at a time, appends it, and repeats until finished.</p>
+              </div>
+              <div class="rounded-2xl bg-[#040814] border border-fuchsia-500/35 p-3 sm:p-4 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono mb-2 px-1">
+                  <span class="text-fuchsia-300">VISUAL STORY: AI PREDICTS ONE WORD AT A TIME IN A FEEDBACK LOOP</span>
+                  <span id="stage-4-gen-label" class="text-cyan-300">0%</span>
+                </div>
+                <canvas id="stage-4-story-canvas" height="330" class="w-full block rounded-xl bg-[#030611]"></canvas>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#050916] border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-cyan-300">OUTPUT TOKENS GENERATED SO FAR</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="stage-4-gen-progress" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <div id="stage-4-token-stream" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+
+            <!-- STAGE 5 PANEL: Reverse Decoder Animation + Final Chat Answer -->
+            <div class="lab-stage-panel hidden space-y-4" data-stage="5">
+              <div class="lab-inline-stage-header hidden pt-4 border-t border-slate-800/70">
+                <span class="text-[11px] font-mono text-emerald-400">STAGE 05</span>
+                <h3 class="font-display text-xl font-bold text-white">Final Decoded Response</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Generated token IDs are translated back into readable words and displayed cleanly.</p>
+              </div>
+              <div class="rounded-2xl bg-[#040814] border border-emerald-500/35 p-3 sm:p-4 overflow-hidden">
+                <div class="text-[11px] font-mono text-emerald-300 mb-2 px-1">
+                  VISUAL STORY: TOKEN IDS &rarr; SUBWORD TEXT &rarr; COMPLETE HUMAN ANSWER
+                </div>
+                <canvas id="stage-5-story-canvas" height="190" class="w-full block rounded-xl bg-[#030611]"></canvas>
+              </div>
+
+              <div class="rounded-2xl bg-[#050916] border border-emerald-500/35 overflow-hidden">
+                <div class="px-5 py-3 bg-slate-900/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span id="stage-5-meta" class="text-xs font-mono text-emerald-300"></span>
+                  <div class="flex items-center gap-2">
+                    <button id="stage-5-copy-btn" type="button" class="btn-secondary-glass !py-1 !px-3 !text-xs">Copy Response</button>
+                    <button id="stage-5-regen-btn" type="button" class="btn-secondary-glass !py-1 !px-3 !text-xs">Regenerate</button>
+                  </div>
+                </div>
+                <div class="p-5 sm:p-6 space-y-4">
+                  <div class="flex justify-end">
+                    <div id="stage-5-user-prompt" class="max-w-xl px-4 py-2.5 rounded-2xl rounded-tr-sm bg-blue-600/25 border border-blue-500/35 text-sm text-blue-100"></div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-xs font-bold text-slate-950 shrink-0">AI</div>
+                    <div id="stage-5-response" class="flex-1 text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expandable Detailed Explanation -->
+            <div id="lab-detail-wrapper" class="border-t border-slate-800/80 pt-4">
+              <button id="lab-detail-toggle" type="button" aria-expanded="false" class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer">
+                <span>Show Detailed Explanation</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div id="lab-detail-panel" class="hidden mt-3 p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-sm text-slate-300 leading-relaxed">
+                <p id="lab-stage-detail"></p>
+              </div>
+            </div>
+
+            <!-- Prev / Contextual Next Navigation -->
+            <div id="lab-step-nav" class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+              <button id="lab-prev-btn" type="button" class="btn-secondary-glass !py-2.5 !px-4 !text-sm">&larr; Previous Step</button>
+              <button id="lab-next-btn" type="button" class="btn-primary-glow !py-2.5 !px-5 !text-sm">Next: Tokenization &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Session Runs -->
+      <aside class="lg:col-span-3 glass-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-semibold text-white text-sm">Session Runs</h3>
+          <span class="text-[11px] font-mono text-slate-500">Replay</span>
+        </div>
+        <div id="lab-history-list" class="space-y-2.5">
+          {% for exp in recent_explorations %}
+            <button type="button" class="lab-preset-btn w-full text-left p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-400/50 transition cursor-pointer" data-prompt="{{ exp.prompt }}">
+              <div class="text-xs font-medium text-slate-200 truncate">{{ exp.prompt }}</div>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between font-mono">
+                <span>{{ exp.input_tokens_count }} in / {{ exp.output_tokens_count }} out</span>
+                <span>{{ exp.latency_ms }} ms</span>
+              </div>
+            </button>
+          {% empty %}
+            <p class="text-xs text-slate-500">Submitted prompts in this session will appear here for quick replay.</p>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/ai-lab.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MindFlow AI – Discover What Happens Inside AI{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
+  <div class="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-blue-600/20 blur-[120px]"></div>
+  <div class="pointer-events-none absolute top-10 right-1/6 w-80 h-80 rounded-full bg-purple-600/20 blur-[120px]"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- Left Copy + Direct Prompt Launcher -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-medium tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          Visual AI Processing Workflow
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] text-white">
+          Discover What Happens <span class="text-gradient">Inside AI.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+          Type any question and watch the animated workflow behind every AI response—from prompt encoding and tokenization to neural attention and final decoding.
+        </p>
+
+        <!-- Direct Quick-Launch Form into Animated Workflow -->
+        <form action="{% url 'ai_lab:index' %}" method="get" class="glass-card p-2.5 flex flex-col sm:flex-row gap-2.5 max-w-xl">
+          <input type="text" name="prompt" class="mindflow-input !border-0 !bg-transparent flex-1" placeholder="Type a prompt, e.g. Explain Python in simple words" value="Explain Python in simple words" required />
+          <button type="submit" class="btn-primary-glow shrink-0">
+            <span>Animate Workflow</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <a href="{% url 'ai_lab:index' %}" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200">Open Full AI Workflow Lab &rarr;</a>
+          <a href="#how-ai-works" class="text-sm font-medium text-slate-400 hover:text-white transition">See the 7 stages</a>
+        </div>
+      </div>
+
+      <!-- Right 3D Neural Brain Illustration -->
+      <div class="lg:col-span-6 relative">
+        <div class="glow-border-card">
+          <div class="glow-inner relative p-4 sm:p-6 overflow-hidden min-h-[380px] sm:min-h-[440px] flex items-center justify-center">
+            <div id="hero-3d-canvas" class="w-full h-[360px] sm:h-[410px]" aria-label="Interactive 3D neural network visualization"></div>
+
+            <div class="hidden sm:flex items-center gap-2 absolute top-5 left-5 px-3 py-1.5 rounded-xl bg-slate-900/85 border border-cyan-400/30 text-xs font-mono text-cyan-200 shadow-lg animate-float">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              Token ID: 15496
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 absolute bottom-6 left-6 px-3 py-1.5 rounded-xl bg-slate-900/85 border border-purple-400/30 text-xs font-mono text-purple-200 shadow-lg animate-float-delayed">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+              Self-Attention Matrix
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2.5 absolute top-6 right-5 px-3 py-1.5 rounded-xl bg-slate-900/85 border border-blue-400/30 text-xs font-mono text-blue-200 shadow-lg animate-float-delayed">
+              <div id="hero-lottie-pulse" class="w-6 h-6"></div>
+              <span>Next Token: 0.94</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANIMATED PIPELINE OVERVIEW GRAPHIC -->
+<section id="how-ai-works" class="py-16 lg:py-20 border-t border-slate-800/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <div class="text-center max-w-2xl mx-auto reveal-up">
+      <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Visual Pipeline</span>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">The 7-Step AI Workflow</h2>
+      <p class="text-slate-400 mt-3">Submit any prompt and watch data pulse through every stage inside the AI Workflow Lab.</p>
+    </div>
+
+    <!-- Animated SVG Data Flow Schematic -->
+    <div class="glass-card p-5 sm:p-7 overflow-x-auto reveal-up">
+      <svg viewBox="0 0 980 165" class="w-full min-w-[720px] h-auto" aria-label="Animated AI signal flow diagram">
+        <defs>
+          <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="50%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+          <filter id="glowOrb">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Glowing Flow Track -->
+        <path id="landingFlowPath" d="M 90 55 L 890 55" stroke="rgba(148,163,184,0.22)" stroke-width="3" fill="none"/>
+        <path d="M 90 55 L 890 55" stroke="url(#pipeGrad)" stroke-width="2.5" stroke-dasharray="10 8" fill="none" class="flow-conduit-active"/>
+
+        <!-- Traveling Energy Orbs -->
+        <circle r="5.5" fill="#22d3ee" filter="url(#glowOrb)">
+          <animateMotion dur="3.4s" repeatCount="indefinite" path="M 90 55 L 890 55"/>
+        </circle>
+        <circle r="4.5" fill="#c084fc" filter="url(#glowOrb)">
+          <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" path="M 90 55 L 890 55"/>
+        </circle>
+
+        <!-- 5 Self-Explanatory Stage Nodes -->
+        <g transform="translate(90,55)">
+          <circle r="24" fill="#071024" stroke="#22d3ee" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#a5f3fc" font-size="11" font-family="JetBrains Mono, monospace">01</text>
+          <text y="44" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600" font-family="Space Grotesk, sans-serif">Wrap Prompt</text>
+          <text y="64" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">"Explain Python"</text>
+        </g>
+        <g transform="translate(290,55)">
+          <circle r="24" fill="#071024" stroke="#3b82f6" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="JetBrains Mono, monospace">02</text>
+          <text y="44" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600" font-family="Space Grotesk, sans-serif">Slice &amp; Number</text>
+          <text y="64" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">["Explain", #11361]</text>
+        </g>
+        <g transform="translate(490,55)">
+          <circle r="26" fill="#071024" stroke="#a855f7" stroke-width="2.2"/>
+          <text y="4" text-anchor="middle" fill="#e9d5ff" font-size="11" font-family="JetBrains Mono, monospace">03</text>
+          <text y="44" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600" font-family="Space Grotesk, sans-serif">Connect Meaning</text>
+          <text y="64" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">Self-Attention Layers</text>
+        </g>
+        <g transform="translate(690,55)">
+          <circle r="24" fill="#071024" stroke="#f472b6" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#fbcfe8" font-size="11" font-family="JetBrains Mono, monospace">04</text>
+          <text y="44" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600" font-family="Space Grotesk, sans-serif">Guess Next Word</text>
+          <text y="64" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">68% → 17% → 10%</text>
+        </g>
+        <g transform="translate(890,55)">
+          <circle r="24" fill="#071024" stroke="#34d399" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="#a7f3d0" font-size="11" font-family="JetBrains Mono, monospace">05</text>
+          <text y="44" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600" font-family="Space Grotesk, sans-serif">Decode Answer</text>
+          <text y="64" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">"Python is simple..."</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-display font-bold flex items-center justify-center mb-4">01</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">User Submits Prompt</h3>
+        <p class="text-sm text-slate-400">Your question enters the optical AI gateway scanner and is wrapped with instructions.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 text-blue-300 font-display font-bold flex items-center justify-center mb-4">02</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">Text Turns Into Tokens</h3>
+        <p class="text-sm text-slate-400">Subword tokenizers split text into colored token chips, IDs, and embedding vectors.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-300 font-display font-bold flex items-center justify-center mb-4">03</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">Neural Model Processing</h3>
+        <p class="text-sm text-slate-400">Signal pulses propagate through Transformer layers and attention matrices.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-display font-bold flex items-center justify-center mb-4">04</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">Context &amp; Prediction</h3>
+        <p class="text-sm text-slate-400">Self-attention arcs link concepts and rank probable next tokens.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300 font-display font-bold flex items-center justify-center mb-4">05</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">Response Tokens Generated</h3>
+        <p class="text-sm text-slate-400">Output tokens emerge one by one along a live animated stream.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 reveal-up">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-display font-bold flex items-center justify-center mb-4">06</div>
+        <h3 class="font-display text-lg font-semibold text-white mb-2">Decoded to Text</h3>
+        <p class="text-sm text-slate-400">Token IDs convert back into clean words, spacing, and formatting.</p>
+      </div>
+      <div class="glass-card glass-card-hover p-6 sm:col-span-2 reveal-up flex flex-col justify-between bg-gradient-to-br from-cyan-950/40 via-slate-900/70 to-purple-950/40">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-500 text-slate-950 font-display font-bold flex items-center justify-center mb-4">07</div>
+          <h3 class="font-display text-lg font-semibold text-white mb-2">Final AI Response Appears</h3>
+          <p class="text-sm text-slate-300">Watch the complete animated journey unfold automatically when you submit a prompt.</p>
+        </div>
+        <div class="mt-4">
+          <a href="{% url 'ai_lab:index' %}?prompt=Explain+Python+in+simple+words" class="inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 hover:text-cyan-200">
+            Watch "Explain Python in simple words" animate &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section class="py-14 border-t border-slate-800/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 reveal-up">
+      <h2 class="font-display text-3xl font-bold text-white">Frequently Asked Questions</h2>
+    </div>
+    <div class="space-y-4">
+      {% for item in faqs %}
+      <div class="glass-card accordion-item overflow-hidden reveal-up">
+        <button type="button" class="accordion-trigger w-full px-6 py-5 flex items-center justify-between text-left gap-4 cursor-pointer" aria-expanded="false">
+          <span class="font-display font-semibold text-white text-base">{{ item.q }}</span>
+          <svg class="accordion-icon w-5 h-5 text-cyan-400 shrink-0 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+            {{ item.a }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="{% static 'js/hero-3d.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}
