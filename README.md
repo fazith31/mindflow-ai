@@ -38,30 +38,6 @@ Visit `http://127.0.0.1:8000/`.
 
 ---
 
-## Deploy on Vercel
-
-This project includes `vercel.json`, `build_files.sh`, `mindflow/wsgi.py` (`app`), WhiteNoise static handling, and automatic `VERCEL` environment detection (`ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, signed-cookie sessions, and `/tmp` SQLite fallback if no external database is attached).
-
-### Option 1: Deploy via GitHub + Vercel Dashboard (Recommended)
-1. Push this project to a GitHub repository:
-   ```powershell
-   git init
-   git add .
-   git commit -m "Configure MindFlow AI for Vercel"
-   ```
-2. Go to [vercel.com/new](https://vercel.com/new), import your GitHub repository, and click **Deploy** (Vercel automatically reads `vercel.json`).
-3. In **Project Settings → Environment Variables**, add:
-   - `DJANGO_SECRET_KEY`: any long random string
-   - *(Optional)* `OPENAI_API_KEY` or `GEMINI_API_KEY` for live LLM replies
-   - *(Optional)* `DATABASE_URL` (e.g., Neon / Supabase / Vercel Postgres) to persist exploration history across serverless cold starts.
-
-### Option 2: Deploy via Vercel CLI
-```powershell
-npx vercel
-npx vercel --prod
-```
-
----
 
 ## Running Tests
 
